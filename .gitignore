@@ -5,3 +5,4 @@ __pycache__/
 *.log
 .terraform/
 *.tfstate
+.pytest_cache/
