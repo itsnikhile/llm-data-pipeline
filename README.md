@@ -8,7 +8,7 @@
 
 > LLM-assisted ETL in Python: Claude detects dataset schema and explains data-quality anomalies in plain English, with a deterministic no-key fallback at every AI step.
 
-Built by [Nikhil E](https://github.com/itsnikhile) — AI & Data Engineer.
+Built by [Nikhil E](https://github.com/itsnikhile), AI & Data Engineer.
 
 <p align="center">
   <img src="docs/assets/how-it-works.gif" width="900"
@@ -19,30 +19,30 @@ Built by [Nikhil E](https://github.com/itsnikhile) — AI & Data Engineer.
 
 Most ETL code assumes you already know the schema. This pipeline takes the other path: it looks at an unfamiliar dataset, works out what the columns mean, cleans it up, checks it for anomalies, and tells you what it found in plain English.
 
-- **Schema detection** — Claude reads a sample plus column stats and returns column types, the primary key, timestamp columns, and the likely business domain as JSON
-- **Transformation** — timestamps parsed, strings trimmed, a stable `_row_hash` for dedup, and a `_processed_at` stamp
-- **Anomaly detection** — IQR outliers per numeric column and high-null checks, run in Pandas
-- **Explanation** — Claude turns the anomaly list into a short business-readable summary
-- **Loading** — CSV, JSON, JSONL, Parquet, and JSON APIs (including wrapped `data`/`results`/`items`/`records` payloads)
+- **Schema detection:** Claude reads a sample plus column stats and returns column types, the primary key, timestamp columns, and the likely business domain as JSON
+- **Transformation:** timestamps parsed, strings trimmed, a stable `_row_hash` for dedup, and a `_processed_at` stamp
+- **Anomaly detection:** IQR outliers per numeric column and high-null checks, run in Pandas
+- **Explanation:** Claude turns the anomaly list into a short business-readable summary
+- **Loading:** CSV, JSON, JSONL, Parquet, and JSON APIs (including wrapped `data`/`results`/`items`/`records` payloads)
 
-The part I care about most: none of the AI steps are load-bearing. No API key, an API error, or a malformed reply all degrade to deterministic fallbacks instead of crashing the run.
+The part I care about most is that the pipeline does not depend on the AI steps. With no API key, an API error, or a bad reply, it falls back to plain deterministic code and keeps running.
 
 ## ✨ Highlights
 
-- **Fallback first, LLM second** — heuristic schema detection and a count-based anomaly summary produce the same output shape as the Claude path
-- **API failures are handled, not hoped away** — 30-second timeout, HTTP status checks, and response parsing that returns `None` on any failure so callers fall back cleanly
-- **A row hash you can dedup on** — `_row_hash` is computed from the data columns only, so the same row hashes identically on every run
-- **Honest demo** — 10,000 seeded synthetic transactions with inflated amounts planted in the first 51 rows, so you can see detection work and reproduce the exact numbers
-- **Tests that need nothing** — 21 tests, Claude mocked, no network and no API key required
+- **Works without an API key:** heuristic schema detection and a count-based anomaly summary produce the same output shape as the Claude path
+- **API failures do not crash the run:** 30-second timeout, HTTP status checks, and response parsing that returns `None` on any failure so callers fall back cleanly
+- **Stable row hash:** `_row_hash` is computed from the data columns only, so the same row hashes identically on every run and can be used for dedup
+- **Reproducible demo:** 10,000 seeded synthetic transactions with inflated amounts planted in the first 51 rows, so you can see detection work and reproduce the exact numbers
+- **Tests:** 21 tests with Claude mocked, no network and no API key required
 
-## 🔀 The LLM is optional, on purpose
+## 🔀 The LLM is optional
 
 <p align="center">
   <img src="docs/assets/fallback.gif" width="900"
        alt="Animated comparison. With ANTHROPIC_API_KEY, Claude detects the schema, names the business domain, and explains anomalies in plain English. With no key or an API error, heuristics detect the schema and anomalies get a summary built from the counts. Same output shape, no crash.">
 </p>
 
-This is the design decision the whole repo hangs on. An LLM is good at reading an unfamiliar dataset and explaining what looks wrong. It is not something I want a pipeline to depend on at 2 a.m. So Claude improves the output when it is available, and the deterministic path carries the run when it is not.
+An LLM is good at reading an unfamiliar dataset and explaining what looks wrong. It is not something I want a pipeline to depend on at 2 a.m. So Claude improves the output when it is available, and the deterministic path carries the run when it is not.
 
 ## ▶️ Demo
 
